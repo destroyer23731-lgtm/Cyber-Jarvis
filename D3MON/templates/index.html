@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#10151d">
     <title>Jarvis | Assistant</title>
-    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="stylesheet" href="/static/styles.css?v=assistant-modes-1">
 </head>
 <body>
     <header class="topbar">
@@ -25,17 +25,16 @@
         <section class="intro">
             <p class="eyebrow">YOUR ASSISTANT WORKSPACE</p>
             <h1>Good to have you here.</h1>
-            <p class="intro-copy">Choose a mode, type or speak, and I’ll reply in a calm, measured voice when your browser supports speech.</p>
+            <p class="intro-copy">Type or speak “cyber” or “general” at the start of a message to switch Jarvis modes.</p>
         </section>
 
-        <nav class="tabs" role="tablist" aria-label="Assistant modes">
-            <button class="tab-button active" id="cyber-tab" type="button" role="tab" aria-selected="true" aria-controls="assistant-view" data-mode="cyber">Cyber</button>
-            <button class="tab-button" id="general-tab" type="button" role="tab" aria-selected="false" aria-controls="assistant-view" data-mode="general">General</button>
+        <nav class="tabs" role="tablist" aria-label="Assistant sections">
+            <button class="tab-button active" id="assistant-tab" type="button" role="tab" aria-selected="true" aria-controls="assistant-view">Assistant</button>
             <button class="tab-button" id="bounty-tab" type="button" role="tab" aria-selected="false" aria-controls="bounty-view">Bug bounty</button>
             <button class="tab-button" id="art-tab" type="button" role="tab" aria-selected="false" aria-controls="art-view">Create picture</button>
         </nav>
 
-        <section id="assistant-view" class="tab-panel" role="tabpanel" aria-labelledby="cyber-tab">
+        <section id="assistant-view" class="tab-panel" role="tabpanel" aria-labelledby="assistant-tab">
             <section class="chat-panel">
                 <div class="chat-heading">
                     <div>
@@ -81,7 +80,7 @@
                     <input id="chat-file" class="sr-only" type="file"
                         accept="image/*,video/*,audio/*,.pdf,.txt,.md,.json,.xml,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.7z,.rar">
                     <label class="sr-only" for="chat-input">Message Jarvis</label>
-                    <input id="chat-input" name="query" maxlength="8000" placeholder="Ask a question or paste a CTF challenge…" autocomplete="off" enterkeyhint="send" required>
+                    <input id="chat-input" name="query" maxlength="8000" placeholder="Ask about cybersecurity, or type “general” to switch…" autocomplete="off" enterkeyhint="send" required>
                     <button class="send-button" type="submit">Send</button>
                 </form>
             </section>
@@ -108,6 +107,12 @@
                         </datalist>
                         <button class="send-button" type="submit">Open lab</button>
                     </form>
+                    <div class="web-lab-topics" aria-label="Available web lab types">
+                        <span class="web-lab-topics-label">Quick start:</span>
+                        <button class="web-lab-topic-button" type="button" data-web-lab-topic="Reflected XSS">Reflected XSS</button>
+                        <button class="web-lab-topic-button" type="button" data-web-lab-topic="SQL injection">SQL injection</button>
+                        <button class="web-lab-topic-button" type="button" data-web-lab-topic="IDOR / access control">IDOR / access control</button>
+                    </div>
                     <p id="web-lab-status" class="feedback" role="status"></p>
                     <div id="web-lab-workspace" class="web-lab-workspace" aria-live="polite"></div>
                 </section>
@@ -214,6 +219,6 @@
 
         <p class="model-note">AI chat uses OpenRouter. Your question and recent chat text are sent to the selected model provider; uploaded files are not. Voice input and speech use browser features.</p>
     </main>
-    <script src="/static/script.js" defer></script>
+    <script src="/static/script.js?v=assistant-modes-1" defer></script>
 </body>
 </html>

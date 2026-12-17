@@ -6,7 +6,7 @@ const voiceStatus = document.getElementById('voice-status');
 let activeChallenge = null;
 let currentMode = 'cyber';
 let recognition = null;
-let chatHistory = [];
+let chatHistory = { cyber: [], general: [] };
 let chatQueue = [];
 let chatProcessing = false;
 const webLabWorkspace = document.getElementById('web-lab-workspace');
@@ -224,15 +224,32 @@ document.getElementById('speech-rate').addEventListener('input', updateSpeechCon
 document.getElementById('speech-pitch').addEventListener('input', updateSpeechControlLabels);
 updateSpeechControlLabels();
 
-function recentChatHistory() {
+function recentChatHistory(mode) {
     const history = [];
     let historyChars = 0;
-    for (const item of [...chatHistory].reverse()) {
+    for (const item of [...chatHistory[mode]].reverse()) {
         if (history.length >= 10 || historyChars + item.content.length > 16000) break;
         history.unshift(item);
         historyChars += item.content.length;
     }
     return history;
+}
+
+function parseModeCommand(text, activeMode) {
+    const match = text.match(/^(cyber|general)(?=$|[\s:])/i);
+    if (!match) return { mode: activeMode, query: text };
+    const mode = match[1].toLowerCase();
+    const query = text.slice(match[0].length).replace(/^\s*:\s*/, '').trim();
+    return { mode, query };
+}
+
+function updateChatMode(mode) {
+    currentMode = mode;
+    document.getElementById('mode-label').textContent = `${mode.toUpperCase()} MODE`;
+    document.getElementById('cyber-labs').hidden = mode !== 'cyber';
+    chatInput.placeholder = mode === 'cyber'
+        ? 'Ask about cybersecurity, or type “general” to switch…'
+        : 'Ask anything, or type “cyber” to switch…';
 }
 
 async function processChatQueue() {
@@ -255,16 +272,16 @@ async function processChatQueue() {
                 body: JSON.stringify({
                     query,
                     mode,
-                    history: recentChatHistory()
+                    history: recentChatHistory(mode)
                 })
             });
             const modelLabel = model ? model.split('/').pop() : '';
             appendMessage('assistant', message, modelLabel);
-            chatHistory.push(
+            chatHistory[mode].push(
                 { role: 'user', content: query },
                 { role: 'assistant', content: message }
             );
-            chatHistory = chatHistory.slice(-10);
+            chatHistory[mode] = chatHistory[mode].slice(-10);
             speak(message);
         } catch (error) {
             appendMessage('assistant', error.message);
@@ -278,8 +295,15 @@ async function processChatQueue() {
 }
 
 function sendChatMessage() {
-    const query = chatInput.value.trim();
-    if (!query) return;
+    const typed = chatInput.value.trim();
+    if (!typed) return;
+    const { mode, query } = parseModeCommand(typed, currentMode);
+    if (mode !== currentMode) updateChatMode(mode);
+    if (!query) {
+        chatInput.value = '';
+        document.getElementById('chat-status').textContent = `Switched to ${mode} mode.`;
+        return;
+    }
     appendMessage('user', query);
     chatInput.value = '';
     chatQueue.push({ query, mode: currentMode });
@@ -327,7 +351,7 @@ document.getElementById('chat-file').addEventListener('change', async (event) =>
 
 document.querySelectorAll('.tab-button').forEach((tab) => {
     tab.addEventListener('click', () => {
-        const isChatMode = Boolean(tab.dataset.mode);
+        const isChatMode = tab.id === 'assistant-tab';
         document.querySelectorAll('.tab-button').forEach((item) => {
             const selected = item === tab;
             item.setAttribute('aria-selected', String(selected));
@@ -336,14 +360,6 @@ document.querySelectorAll('.tab-button').forEach((tab) => {
         document.getElementById('assistant-view').hidden = !isChatMode;
         document.getElementById('art-view').hidden = tab.id !== 'art-tab';
         document.getElementById('bounty-view').hidden = tab.id !== 'bounty-tab';
-        if (isChatMode) {
-            currentMode = tab.dataset.mode;
-            document.getElementById('mode-label').textContent = `${currentMode.toUpperCase()} MODE`;
-            document.getElementById('cyber-labs').hidden = currentMode !== 'cyber';
-            chatInput.placeholder = currentMode === 'cyber'
-                ? 'Ask a cybersecurity question…'
-                : 'Ask about anything…';
-        }
     });
 });
 
@@ -405,7 +421,7 @@ async function loadChallenges() {
     try {
         const { challenges } = await requestJson('/api/challenges');
         document.getElementById('lab-count').textContent =
-            `${challenges.length + WEB_PRACTICE_LABS.length} labs`;
+            `${challenges.length} guided · ${WEB_PRACTICE_LABS.length} web sims`;
         challengeList.replaceChildren();
         for (const challenge of challenges) {
             const button = document.createElement('button');
@@ -487,7 +503,14 @@ function startWebLab(event) {
     input.focus();
 }
 
-document.getElementById('web-lab-form').addEventListener('submit', startWebLab);
+const webLabForm = document.getElementById('web-lab-form');
+webLabForm.addEventListener('submit', startWebLab);
+document.querySelectorAll('[data-web-lab-topic]').forEach((button) => {
+    button.addEventListener('click', () => {
+        document.getElementById('web-lab-type').value = button.dataset.webLabTopic;
+        webLabForm.requestSubmit();
+    });
+});
 
 async function openChallenge(id) {
     try {

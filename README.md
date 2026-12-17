@@ -13,6 +13,10 @@ The Web exploit simulator offers fictional XSS, SQL-injection, and access-contro
 exercises. It checks inputs locally in the browser; it does not execute them or
 send requests to real sites.
 
+The chat starts in Cyber mode. Type `general` or `cyber` at the beginning of a
+message to switch modes; for example, `general: explain photosynthesis`. Each
+mode keeps its own recent conversation history.
+
 ## Run the browser assistant
 
 Use Python 3.10 or later:
