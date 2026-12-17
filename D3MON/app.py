@@ -1,4 +1,5 @@
 import hmac
+import http.client
 import json
 import os
 import re
@@ -42,8 +43,6 @@ FAILED_LOGIN_ATTEMPTS = {}
 FAILED_LOGIN_LOCK = threading.Lock()
 DEFAULT_OPENROUTER_MODELS = (
     "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "recursive/flint-v1.1:free",
-    "nvidia/nemotron-3.5-lightning:free",
 )
 MODEL_ROTATION_INDEX = 0
 MODEL_ROTATION_LOCK = threading.Lock()
@@ -512,6 +511,12 @@ def query():
     except TimeoutError:
         app.logger.warning("OpenRouter request timed out for %s", model)
         return jsonify(error="The AI provider took too long to respond. Please try again."), 504
+    except http.client.HTTPException as error:
+        app.logger.error("OpenRouter connection ended unexpectedly: %s", error)
+        return jsonify(error="The connection to the AI provider ended unexpectedly. Please try again."), 502
+    except OSError as error:
+        app.logger.error("OpenRouter network request failed: %s", error)
+        return jsonify(error="A network error interrupted the AI request. Please try again."), 502
     except (UnicodeDecodeError, json.JSONDecodeError):
         app.logger.error("OpenRouter returned an invalid JSON response for %s", model)
         return jsonify(error="The AI provider returned an invalid response."), 502

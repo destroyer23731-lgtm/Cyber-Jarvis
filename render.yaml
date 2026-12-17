@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: cd D3MON && gunicorn app:app --bind 0.0.0.0:$PORT --workers 1
+    startCommand: cd D3MON && gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
     healthCheckPath: /login
     autoDeploy: true
     envVars:

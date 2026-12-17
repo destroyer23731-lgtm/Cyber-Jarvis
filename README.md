@@ -47,17 +47,18 @@ failed attempts per 15 minutes; use a long random access code for a public site.
 Create an OpenRouter account and an API key at
 [OpenRouter Keys](https://openrouter.ai/settings/keys). Set the key on the server
 as `OPENROUTER_API_KEY` (Codespaces secret or Render environment variable). Never
-put it in browser JavaScript or source control. The app rotates through these
-free routes by default:
+put it in browser JavaScript or source control. The app defaults to the
+Nemotron Ultra free route, which was the fastest of the included routes in a
+live short-response test. To customize or rotate models, set `OPENROUTER_MODELS`
+to a comma-separated list of free model IDs:
 
 - `nvidia/nemotron-3-ultra-550b-a55b:free`
 - `recursive/flint-v1.1:free`
 - `nvidia/nemotron-3.5-lightning:free`
 
 Free model availability and rate limits can change; free routes do not include
-Claude. To customize rotation, set `OPENROUTER_MODELS` to a comma-separated list
-of model IDs. The Cyber mode is prompted to help with authorized CTFs and labs,
-not unrelated real systems. Provider safeguards still apply.
+Claude. The Cyber mode is prompted to help with authorized CTFs and labs, not
+unrelated real systems. Provider safeguards still apply.
 
 Chat sends the current question and recent text history to OpenRouter and its
 selected model provider. Uploaded files are stored by this app but are not sent
