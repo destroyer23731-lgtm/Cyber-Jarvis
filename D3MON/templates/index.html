@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#10151d">
+    <title>Cyber-Jarvis | Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="Cyber-Jarvis home">
+            <span class="brand-mark" aria-hidden="true">CJ</span>
+            <span>CYBER-JARVIS <span class="brand-sub">PERSONAL ASSISTANT</span></span>
+        </a>
+        <div class="topbar-actions">
+            <span class="local-badge"><span aria-hidden="true"></span> Local workspace</span>
+            <form action="/logout" method="post">
+                <button class="logout-button" type="submit">Sign out</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="layout">
+        <section class="intro">
+            <p class="eyebrow">YOUR ASSISTANT WORKSPACE</p>
+            <h1>Good to have you here.</h1>
+            <p class="intro-copy">Choose a mode, type or speak, and I’ll respond in a calm, measured voice when your browser supports speech.</p>
+        </section>
+
+        <nav class="tabs" role="tablist" aria-label="Assistant modes">
+            <button class="tab-button active" id="cyber-tab" type="button" role="tab" aria-selected="true" aria-controls="assistant-view" data-mode="cyber">Cyber</button>
+            <button class="tab-button" id="general-tab" type="button" role="tab" aria-selected="false" aria-controls="assistant-view" data-mode="general">General</button>
+            <button class="tab-button" id="bounty-tab" type="button" role="tab" aria-selected="false" aria-controls="bounty-view">Bug bounty</button>
+            <button class="tab-button" id="art-tab" type="button" role="tab" aria-selected="false" aria-controls="art-view">Create picture</button>
+        </nav>
+
+        <section id="assistant-view" class="tab-panel" role="tabpanel" aria-labelledby="cyber-tab">
+            <section class="chat-panel">
+                <div class="chat-heading">
+                    <div>
+                        <p id="mode-label" class="eyebrow">CYBER MODE</p>
+                        <h2>Talk to Cyber-Jarvis</h2>
+                    </div>
+                    <div class="speech-controls">
+                        <label class="speech-voice-control" for="speech-voice">
+                            <span>Voice</span>
+                            <select id="speech-voice" aria-label="Speech voice">
+                                <option value="auto">Automatic (English UK)</option>
+                            </select>
+                        </label>
+                        <label class="speech-toggle">
+                            <input id="speak-replies" type="checkbox" checked>
+                            <span>Speak replies</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-relevant="additions">
+                    <div class="chat-message assistant-message">
+                        <span class="message-label">CYBER-JARVIS</span>
+                        <p>At your service. Ask me about CTF fundamentals, blue-team concepts, or choose General for everyday topics.</p>
+                    </div>
+                </div>
+                <p id="chat-status" class="chat-status" role="status"></p>
+                <p id="voice-status" class="voice-status" role="status">Voice input works in supported browsers. Speech recognition may be processed by your browser provider; on mobile, use keyboard dictation if needed.</p>
+                <p id="upload-status" class="upload-status" role="status"></p>
+                <form id="chat-form" class="chat-form">
+                    <button id="mic-button" class="icon-button" type="button" aria-label="Speak your message" title="Speak your message">🎙</button>
+                    <label class="icon-button attachment-button" for="chat-file" aria-label="Upload a file" title="Upload a file">📎</label>
+                    <input id="chat-file" class="sr-only" type="file"
+                        accept="image/*,video/*,audio/*,.pdf,.txt,.md,.json,.xml,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.7z,.rar">
+                    <label class="sr-only" for="chat-input">Message Cyber-Jarvis</label>
+                    <input id="chat-input" name="query" maxlength="8000" placeholder="Ask a question or paste a CTF challenge…" autocomplete="off" enterkeyhint="send" required>
+                    <button class="send-button" type="submit">Send</button>
+                </form>
+            </section>
+
+            <section id="cyber-labs" class="labs-panel" aria-label="Cyber practice labs">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">HANDS-ON PRACTICE</p>
+                        <h2>Practice labs</h2>
+                    </div>
+                    <span id="lab-count" class="count"></span>
+                </div>
+                <div id="challenge-list" class="challenge-list" aria-live="polite">
+                    <p class="muted">Loading exercises…</p>
+                </div>
+                <section id="workspace" class="workspace" aria-live="polite">
+                    <p class="muted">Choose a fictional lab to review evidence and practice your analysis.</p>
+                </section>
+                <p class="scope-note"><strong>Safe scope:</strong> Lab evidence is fictional; no external systems are contacted.</p>
+            </section>
+        </section>
+
+        <section id="art-view" class="tab-panel art-panel" role="tabpanel" aria-labelledby="art-tab" hidden>
+            <div class="art-copy">
+                <p class="eyebrow">MINI ART STUDIO</p>
+                <h2>Create a small picture</h2>
+                <p class="muted">Describe a robot, cat, shield, sun, or abstract scene. The 256×256 illustration is drawn in your browser and stays on your device.</p>
+                <p class="local-art-note">This starter uses procedural canvas art, not an AI image model.</p>
+                <form id="art-form" class="art-form">
+                    <label class="sr-only" for="art-prompt">Describe a picture to create</label>
+                    <input id="art-prompt" maxlength="120" placeholder="A tiny robot under the stars…" required>
+                    <button class="send-button" type="submit">Create</button>
+                </form>
+            </div>
+            <div class="canvas-wrap">
+                <canvas id="art-canvas" width="256" height="256" aria-label="Generated mini illustration"></canvas>
+                <button id="download-art" class="download-button" type="button" disabled>Save picture</button>
+            </div>
+        </section>
+
+        <section id="bounty-view" class="tab-panel bounty-view" role="tabpanel" aria-labelledby="bounty-tab" hidden>
+            <div class="bounty-heading">
+                <div>
+                    <p class="eyebrow">AUTHORIZED PROGRAM WORKFLOW</p>
+                    <h2>Bug bounty workbench</h2>
+                    <p class="muted">Organize scope, review source locally, and turn validated evidence into a clear report.</p>
+                </div>
+                <span class="local-only-badge">Local-only review</span>
+            </div>
+
+            <div class="bounty-grid">
+                <section class="bounty-card" aria-labelledby="scope-title">
+                    <p class="eyebrow">01 / BEFORE TESTING</p>
+                    <h3 id="scope-title">Confirm program scope</h3>
+                    <p class="muted">Complete these checks before investigating a program. This workbench does not contact the asset.</p>
+                    <label class="check-row"><input id="scope-rules" type="checkbox"> I reviewed the current program rules.</label>
+                    <label class="check-row"><input id="scope-asset" type="checkbox"> The asset and feature are explicitly in scope.</label>
+                    <label class="check-row"><input id="scope-methods" type="checkbox"> My planned methods are allowed and non-destructive.</label>
+                    <p id="scope-status" class="scope-status" role="status">Confirm scope to enable local source review.</p>
+                    <button id="confirm-scope" class="send-button" type="button">Confirm scope</button>
+                </section>
+
+                <section class="bounty-card" aria-labelledby="review-title">
+                    <p class="eyebrow">02 / READ-ONLY SOURCE REVIEW</p>
+                    <h3 id="review-title">Inspect code on this device</h3>
+                    <p class="muted">Paste a small source excerpt or choose a file. It stays in your browser; no file is uploaded.</p>
+                    <label class="file-picker" for="source-file">Choose source file (optional)</label>
+                    <input id="source-file" class="file-input" type="file" accept=".py,.js,.ts,.jsx,.tsx,.java,.go,.rb,.php,.cs,.html,.txt">
+                    <label class="sr-only" for="source-code">Source code excerpt</label>
+                    <textarea id="source-code" rows="12" maxlength="100000" spellcheck="false" placeholder="Paste a focused code excerpt here…"></textarea>
+                    <div class="review-actions">
+                        <button id="inspect-code" class="send-button" type="button" disabled>Review excerpt</button>
+                        <span id="source-size" class="muted">Up to 100 KB</span>
+                    </div>
+                    <p class="scope-note">Pattern checks are review leads, not proof of a vulnerability. No scanning, payloads, or exploit steps are run.</p>
+                    <div id="review-results" class="review-results" aria-live="polite">
+                        <p class="muted">Confirm scope, then inspect an excerpt to see review leads.</p>
+                    </div>
+                </section>
+            </div>
+
+            <section class="bounty-card report-card" aria-labelledby="report-title">
+                <p class="eyebrow">03 / DECISION AND REPORT</p>
+                <h3 id="report-title">Build an evidence-based report</h3>
+                <div class="report-grid">
+                    <label>Program or project
+                        <input id="report-program" maxlength="120" placeholder="Name (avoid secrets)">
+                    </label>
+                    <label>In-scope asset
+                        <input id="report-asset" maxlength="200" placeholder="Asset listed in program scope">
+                    </label>
+                    <label class="full-width">Observed evidence
+                        <textarea id="report-evidence" rows="3" maxlength="2000" placeholder="What did you observe? Include only non-sensitive evidence."></textarea>
+                    </label>
+                    <label>Security impact
+                        <textarea id="report-impact" rows="3" maxlength="1200" placeholder="Who or what is affected, and how?"></textarea>
+                    </label>
+                    <label>Suggested remediation
+                        <textarea id="report-fix" rows="3" maxlength="1200" placeholder="What defensive change would address the root cause?"></textarea>
+                    </label>
+                </div>
+                <div class="decision-checks" aria-label="Report quality checks">
+                    <strong>Before submitting</strong>
+                    <span>✓ Asset and method are in scope</span>
+                    <span>✓ Evidence is reproducible without exposing data</span>
+                    <span>✓ Impact is demonstrated, not assumed</span>
+                    <span>✓ Report contains no credentials or personal data</span>
+                </div>
+                <button id="export-report" class="send-button" type="button">Download report draft</button>
+                <p id="report-status" class="muted" role="status"></p>
+            </section>
+        </section>
+
+        <p class="model-note">AI chat uses OpenRouter. Your question and recent chat text are sent to the selected model provider; uploaded files are not. Voice input and speech use browser features.</p>
+    </main>
+    <script src="/static/script.js" defer></script>
+</body>
+</html>

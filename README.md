@@ -1,72 +1,91 @@
 # Cyber-Jarvis
 
-Cyber-Jarvis is an advanced command-line assistant designed for cybersecurity tasks and automation. It integrates various tools and functionalities to streamline security operations, vulnerability scanning, and more. This project began as a new idea to create a versatile assistant with capabilities tailored to cybersecurity and AI interactions.
+Cyber-Jarvis is a cybersecurity project with command-line experiments and a
+mobile-friendly browser assistant. The browser interface has Cyber and General
+chat modes, browser speech input/output where supported, fictional blue-team and
+CTF exercises, a local bug-bounty scope/source-review/report workbench, and a
+small canvas-art generator. Files added from the chat are stored on the server
+and remain available from other devices using the same access code. It does not
+scan external systems. Chat uses OpenRouter's free model routes by default and
+requires an OpenRouter API key.
 
-## Features
+## Run the browser assistant
 
-- **Text-to-Speech Integration**: Provides audio feedback and responses.
-- **YouTube Video Playback**: Searches and plays videos in your preferred browser.
-- **Object Detection**: Detects objects in images.
-- **OSINT Tools**: Performs open-source intelligence tasks.
-- **Vulnerability Scanning**: Checks websites for potential vulnerabilities.
-- **Hash Cracking**: Cracks hashes using various algorithms.
-- **Steganography**: Performs steganographic operations for hiding data.
-- **AI Jailbreaking**: Executes AI jailbreak scripts for enhanced interactions.
+Use Python 3.10 or later:
 
-## Installation
+```bash
+python -m pip install -r requirements.txt
+cd D3MON
+python app.py
+```
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/cyber-jarvis.git
-   cd cyber-jarvis
+Open `http://127.0.0.1:5000` in your browser. In a Codespace or another remote
+workspace, open/forward port `5000` in the workspace's Ports panel and use the
+forwarded browser URL. For microphone access, use HTTPS or localhost and grant
+permission. Browser speech recognition support varies; on mobile browsers without
+it, use the dictation microphone on the device keyboard. Speech recognition may
+be processed by the browser's speech provider. Spoken replies use the browser's
+available voices; choose one from the Voice menu. Voice availability varies by
+device and browser.
 
-    Install required dependencies:
+Set `APP_ACCESS_CODE` and `OPENROUTER_API_KEY` as environment secrets before
+running the app. Also configure a long, random `APP_SESSION_SECRET` so login
+sessions survive restarts. On HTTPS hosting, set `APP_COOKIE_SECURE=1`. Never put
+these values in source control. The login gate limits each client address to five
+failed attempts per 15 minutes; use a long random access code for a public site.
 
-    bash
+## Configure AI chat
 
-    pip install -r requirements.txt
+Create an OpenRouter account and an API key at
+[OpenRouter Keys](https://openrouter.ai/settings/keys). Set the key on the server
+as `OPENROUTER_API_KEY` (Codespaces secret or Render environment variable). Never
+put it in browser JavaScript or source control. The app rotates through these
+free routes by default:
 
-Usage
+- `nvidia/nemotron-3-ultra-550b-a55b:free`
+- `recursive/flint-v1.1:free`
+- `nvidia/nemotron-3.5-lightning:free`
 
-    Run the Cyber-Jarvis script:
+Free model availability and rate limits can change; free routes do not include
+Claude. To customize rotation, set `OPENROUTER_MODELS` to a comma-separated list
+of model IDs. The Cyber mode is prompted to help with authorized CTFs and labs,
+not unrelated real systems. Provider safeguards still apply.
 
-    bash
+Chat sends the current question and recent text history to OpenRouter and its
+selected model provider. Uploaded files are stored by this app but are not sent
+to the model. Do not include secrets or personal data in prompts.
 
-    python main.py
+For a WSGI deployment, the included `Procfile` starts Gunicorn. The app binds to
+the port provided by the hosting environment. Configure the environment secrets in
+the hosting provider's dashboard before starting the service.
 
-    Follow the on-screen prompts to interact with the assistant. You can:
-        Play a video: Type play video and provide the video name and browser type.
-        Detect objects: Type detect objects to process an image.
-        Perform OSINT: Type perform osint to use the OSINT tool.
-        Check for vulnerabilities: Type vulnerability or scan website and provide the website URL.
-        Crack hashes: Type hashcrack or crack hash.
-        Perform steganography: Type start stego or perform steganography.
-        Jailbreak AI: Type jailbreak to execute AI jailbreak scripts.
+## Deploy on Render
 
-Project Notes
+1. Push the repository and `render.yaml` to GitHub.
+2. In Render, create a **Blueprint** and connect this repository.
+3. When prompted, enter the access code as the private `APP_ACCESS_CODE` value
+   and your OpenRouter key as the private `OPENROUTER_API_KEY` value. The session
+   secret is generated by Render; the Blueprint enables secure cookies.
+4. Deploy, then use the Render URL and enter the access code.
 
-    New Idea: This project was initiated as a new idea to explore and implement a comprehensive cybersecurity assistant with dynamic AI capabilities.
-    Unnecessary Files: The repository may contain some unnecessary files. While they are not integral to the core functionalities, they can provide insights into dynamic AI learning and development. Feel free to review them to understand the broader context of the project's evolution.
+The Blueprint uses Render's free web-service plan, which may spin down when idle.
+The six-digit shared code is guessable; the built-in limit slows attempts but is
+not a substitute for individual accounts or a stronger secret.
+## Scope and limitations
 
-Contributing
+The spoken voice uses the browser's available English (UK) text-to-speech voice
+when possible; it is an original assistant presentation, not a copy of a film
+character's voice. Mini pictures are procedural canvas drawings, not AI-generated
+images. The browser app does not connect to the separate desktop/CLI scripts in
+`D3MON/main.py`; those scripts contain platform-specific dependencies and
+interactive console workflows. Do not expose Flask's development server directly
+to the public internet; use the configured HTTPS host and keep deployment secrets
+in its environment settings.
 
-Contributions are welcome! Please submit issues, pull requests, or suggestions via the GitHub repository. Ensure to follow the project's code of conduct and contribution guidelines.
-License
+The Bug bounty tab only performs simple pattern checks in the browser on source
+you paste or choose locally. Matches are review leads, not confirmed findings; it
+does not upload source, scan targets, or run exploit code. Confirm written program
+scope and validate findings manually before reporting.
 
-This project is licensed under the MIT License. See the LICENSE file for details.
-Contact
-
-For any inquiries, please contact:
-
-    Email: saurabhkokate537@gmail.com
-    GitHub: kokatesaurabh
-
-markdown
-
-
-### Additional Notes:
-- **Project Notes**: Added a section to explain that the project started as a new idea and includes some files for understanding dynamic AI learning.
-- **Unnecessary Files**: Mentioned that these files might not be essential but can be valuable for learning purposes.
-
-Feel free to adjust the content according to your specific needs and project details.
-
+Only assess systems you own or have explicit permission to test. Keep CTF practice
+within purpose-built labs and the rules of the event.
