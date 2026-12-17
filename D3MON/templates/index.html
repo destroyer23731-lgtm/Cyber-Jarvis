@@ -25,7 +25,7 @@
         <section class="intro">
             <p class="eyebrow">YOUR ASSISTANT WORKSPACE</p>
             <h1>Good to have you here.</h1>
-            <p class="intro-copy">Choose a mode, type or speak, and I’ll respond in a calm, measured voice when your browser supports speech.</p>
+            <p class="intro-copy">Choose a mode, type or speak, and I’ll reply in a calm, measured voice when your browser supports speech.</p>
         </section>
 
         <nav class="tabs" role="tablist" aria-label="Assistant modes">
@@ -46,9 +46,10 @@
                         <label class="speech-voice-control" for="speech-voice">
                             <span>Voice</span>
                             <select id="speech-voice" aria-label="Speech voice">
-                                <option value="auto">Automatic (English UK)</option>
+                                <option value="auto">Automatic (best available)</option>
                             </select>
                         </label>
+                        <button id="preview-voice" class="speech-preview-button" type="button">Preview voice</button>
                         <label class="speech-toggle">
                             <input id="speak-replies" type="checkbox" checked>
                             <span>Speak replies</span>

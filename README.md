@@ -73,10 +73,11 @@ The six-digit shared code is guessable; the built-in limit slows attempts but is
 not a substitute for individual accounts or a stronger secret.
 ## Scope and limitations
 
-The spoken voice uses the browser's available English (UK) text-to-speech voice
-when possible; it is an original assistant presentation, not a copy of a film
-character's voice. Mini pictures are procedural canvas drawings, not AI-generated
-images. The browser app does not connect to the separate desktop/CLI scripts in
+Spoken replies use the browser's available speech voices, preferring natural
+English voices when available. Voice quality and options depend on the device;
+use the voice menu and preview control to choose one. Mini pictures are
+procedural canvas drawings, not AI-generated images. The browser app does not
+connect to the separate desktop/CLI scripts in
 `D3MON/main.py`; those scripts contain platform-specific dependencies and
 interactive console workflows. Do not expose Flask's development server directly
 to the public internet; use the configured HTTPS host and keep deployment secrets

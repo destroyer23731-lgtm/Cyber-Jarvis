@@ -227,6 +227,8 @@ button[type="submit"]:hover, .hint-button:hover { background: #26765b; }
 .speech-controls { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 .speech-voice-control, .speech-toggle { display: inline-flex; align-items: center; gap: 8px; color: #c6d1de; font-size: 12px; }
 .speech-voice-control select { max-width: 180px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: #10161f; color: #f3f7fb; font: inherit; }
+.speech-preview-button { padding: 6px 9px; border: 1px solid var(--border); border-radius: 7px; background: #10161f; color: #c6d1de; font: inherit; font-size: 12px; cursor: pointer; }
+.speech-preview-button:hover { border-color: #3c806d; color: var(--accent); }
 .speech-toggle input { width: 18px; height: 18px; accent-color: #3caa81; }
 
 .chat-log {

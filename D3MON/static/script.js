@@ -83,19 +83,46 @@ function appendMessage(role, text, detail = '') {
     chatLog.scrollTop = chatLog.scrollHeight;
 }
 
-function speak(text) {
-    if (!document.getElementById('speak-replies').checked || !('speechSynthesis' in window)) return;
+function speechVoiceScore(voice) {
+    const language = voice.lang.toLowerCase();
+    const englishScore = language.startsWith('en-gb') ? 3 : language.startsWith('en') ? 2 : 0;
+    const naturalScore = /\b(natural|neural|enhanced|premium)\b/i.test(voice.name) ? 2 : 0;
+    return englishScore + naturalScore + Number(voice.default) * 0.1;
+}
+
+function preferredSpeechVoice(voices) {
+    return [...voices].sort((left, right) =>
+        speechVoiceScore(right) - speechVoiceScore(left)
+        || left.name.localeCompare(right.name)
+    )[0];
+}
+
+function speechText(text) {
+    return text
+        .replace(/```[\s\S]*?```/g, ' Code sample omitted from speech. ')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/https?:\/\/\S+/g, 'link')
+        .replace(/^\s{0,3}#{1,6}\s*/gm, '')
+        .replace(/^\s*[-*]\s+/gm, '')
+        .replace(/[*_~]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function speak(text, preview = false) {
+    if ((!preview && !document.getElementById('speak-replies').checked) || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-GB';
-    utterance.rate = 0.9;
-    utterance.pitch = 0.88;
+    const utterance = new SpeechSynthesisUtterance(speechText(text));
     const voices = window.speechSynthesis.getVoices();
     const selectedVoice = document.getElementById('speech-voice').value;
     const voice = selectedVoice === 'auto'
-        ? voices.find((item) => item.lang.toLowerCase().startsWith('en-gb'))
+        ? preferredSpeechVoice(voices)
         : voices.find((item) => item.voiceURI === selectedVoice);
     if (voice) utterance.voice = voice;
+    utterance.lang = voice?.lang || 'en-GB';
+    utterance.rate = 0.96;
+    utterance.pitch = 0.86;
     window.speechSynthesis.speak(utterance);
 }
 
@@ -104,12 +131,9 @@ function loadSpeechVoices() {
     const selector = document.getElementById('speech-voice');
     const selected = selector.value;
     const voices = window.speechSynthesis.getVoices()
-        .sort((left, right) => {
-            const leftBritish = left.lang.toLowerCase().startsWith('en-gb');
-            const rightBritish = right.lang.toLowerCase().startsWith('en-gb');
-            return Number(rightBritish) - Number(leftBritish) || left.name.localeCompare(right.name);
-        });
-    selector.replaceChildren(new Option('Automatic (English UK)', 'auto'));
+        .sort((left, right) => speechVoiceScore(right) - speechVoiceScore(left)
+            || left.name.localeCompare(right.name));
+    selector.replaceChildren(new Option('Automatic (best available)', 'auto'));
     for (const voice of voices) {
         selector.add(new Option(`${voice.name} (${voice.lang})`, voice.voiceURI));
     }
@@ -121,6 +145,11 @@ function loadSpeechVoices() {
 if ('speechSynthesis' in window) {
     loadSpeechVoices();
     window.speechSynthesis.addEventListener('voiceschanged', loadSpeechVoices);
+    document.getElementById('preview-voice').addEventListener('click', () => {
+        speak("Cyber-Jarvis here. I'll keep things clear, calm, and easy to follow.", true);
+    });
+} else {
+    document.getElementById('preview-voice').disabled = true;
 }
 
 function recentChatHistory() {
@@ -144,8 +173,8 @@ async function processChatQueue() {
     while (chatQueue.length > 0) {
         const { query, mode } = chatQueue.shift();
         chatStatus.textContent = chatQueue.length
-            ? `Local model is thinking; ${chatQueue.length} message(s) queued.`
-            : 'Local model is thinking. The first reply can take a little while on this CPU.';
+            ? `I'm working on it; ${chatQueue.length} message(s) queued.`
+            : 'Cyber-Jarvis is thinking…';
 
         try {
             const { message, model } = await requestJson('/api/query', {
