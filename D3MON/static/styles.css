@@ -102,6 +102,18 @@ h2 { margin: 0; font-size: 16px; }
 .challenge-button strong { display: block; margin-bottom: 5px; font-size: 13px; }
 .challenge-button span { color: var(--muted); font-size: 11px; }
 
+.web-lab-picker { margin: 0 0 18px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: #131a23; }
+.web-lab-picker h3 { margin: 0 0 5px; font-size: 15px; }
+.web-lab-picker > .muted { margin: 0; }
+.web-lab-form { display: flex; gap: 9px; margin-top: 12px; }
+.web-lab-workspace:empty { display: none; }
+.web-lab-card { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.web-lab-card .challenge-title { font-size: 18px; }
+.web-lab-test-form { display: flex; align-items: flex-end; gap: 9px; margin-top: 12px; }
+.web-lab-test-form label { display: grid; flex: 1; gap: 6px; color: #c6d1de; font-size: 12px; }
+.web-lab-test-form input { width: 100%; }
+.web-lab-card .feedback { margin-bottom: 0; }
+
 .scope-note { margin-top: auto; padding: 14px 0 0; color: #c6d1de; font-size: 11px; line-height: 1.55; }
 .scope-note strong { color: var(--accent); font-size: 12px; }
 .scope-note p { margin: 5px 0 0; color: var(--muted); }
@@ -318,6 +330,7 @@ button[type="submit"]:hover, .hint-button:hover { background: #26765b; }
     .intro-copy { font-size: 13px; }
     .tabs { gap: 6px; }
     .tab-button { flex: 1 0 auto; padding-inline: 12px; }
+    .web-lab-form, .web-lab-test-form { align-items: stretch; flex-direction: column; }
     .chat-panel { padding: 14px; }
     .chat-log { min-height: 130px; max-height: 42vh; padding: 10px; }
     .chat-form { grid-template-columns: 44px 44px minmax(0, 1fr) 58px; gap: 6px; }

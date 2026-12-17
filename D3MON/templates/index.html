@@ -94,6 +94,23 @@
                     </div>
                     <span id="lab-count" class="count"></span>
                 </div>
+                <section class="web-lab-picker" aria-labelledby="web-lab-heading">
+                    <h3 id="web-lab-heading">Web exploit simulator</h3>
+                    <p class="muted">Choose a topic, then try inputs against a fictional app. This runs only in your browser; it never contacts a real site or executes your input.</p>
+                    <form id="web-lab-form" class="web-lab-form">
+                        <label class="sr-only" for="web-lab-type">Type of web lab</label>
+                        <input id="web-lab-type" list="web-lab-options" maxlength="80"
+                            placeholder="Try XSS, SQL injection, or IDOR…" autocomplete="off" required>
+                        <datalist id="web-lab-options">
+                            <option value="Reflected XSS"></option>
+                            <option value="SQL injection"></option>
+                            <option value="IDOR / access control"></option>
+                        </datalist>
+                        <button class="send-button" type="submit">Open lab</button>
+                    </form>
+                    <p id="web-lab-status" class="feedback" role="status"></p>
+                    <div id="web-lab-workspace" class="web-lab-workspace" aria-live="polite"></div>
+                </section>
                 <div id="challenge-list" class="challenge-list" aria-live="polite">
                     <p class="muted">Loading exercises…</p>
                 </div>

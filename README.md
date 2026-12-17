@@ -9,6 +9,10 @@ on the server and remain available from other devices using the same access code
 It does not scan external systems. Chat uses OpenRouter's free model routes by
 default and requires an OpenRouter API key.
 
+The Web exploit simulator offers fictional XSS, SQL-injection, and access-control
+exercises. It checks inputs locally in the browser; it does not execute them or
+send requests to real sites.
+
 ## Run the browser assistant
 
 Use Python 3.10 or later:

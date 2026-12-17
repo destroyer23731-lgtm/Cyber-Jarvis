@@ -9,6 +9,60 @@ let recognition = null;
 let chatHistory = [];
 let chatQueue = [];
 let chatProcessing = false;
+const webLabWorkspace = document.getElementById('web-lab-workspace');
+const webLabStatus = document.getElementById('web-lab-status');
+
+const WEB_PRACTICE_LABS = [
+    {
+        id: 'xss',
+        terms: ['xss', 'cross-site scripting', 'cross site scripting'],
+        title: 'Reflected XSS (simulated)',
+        brief: 'A fictional feedback page reflects visitor input into its response. Check whether your input looks like markup that an unsafe output point could interpret.',
+        inputLabel: 'Input to the fictional feedback page',
+        placeholder: 'Try a harmless markup-shaped string',
+        hint: 'Think about how HTML tags or event-handler attributes differ from plain text. The simulator checks for patterns but never runs scripts.',
+        test(input) {
+            const markupPattern = /<\s*(?:script|img|svg)\b|on(?:error|load)\s*=/i;
+            return markupPattern.test(input)
+                ? { success: true, message: 'Simulated finding: markup-shaped input reached the fictional output point. No HTML or JavaScript was executed.' }
+                : { success: false, message: 'That input stayed ordinary text in this simulation. Try a markup-shaped value; nothing you enter is rendered as HTML.' };
+        }
+    },
+    {
+        id: 'sqli',
+        terms: ['sql injection', 'sqli'],
+        title: 'SQL injection (simulated)',
+        brief: 'A fictional sign-in form builds an unsafe query. Test whether a Boolean condition in the username field would change the simulated result.',
+        inputLabel: 'Username field for the fictional sign-in form',
+        placeholder: 'Enter a username or a test condition',
+        hint: 'Consider whether the input can introduce an always-true comparison. This uses pattern matching only; there is no SQL engine or account.',
+        test(input) {
+            const booleanCondition = /(?:'|")\s*(?:or|and)\s+['"]?\s*\d+['"]?\s*=\s*['"]?\s*\d+['"]?/i;
+            return booleanCondition.test(input)
+                ? { success: true, message: 'Simulated finding: the fake sign-in accepted a Boolean condition. No SQL query ran and no account was accessed.' }
+                : { success: false, message: 'The simulated sign-in treated that as a normal username. Try a Boolean-condition pattern; this lab has no database.' };
+        }
+    },
+    {
+        id: 'idor',
+        terms: ['idor', 'access control', 'broken access control', 'authorization'],
+        title: 'IDOR / access control (simulated)',
+        brief: 'You are signed in as fictional user 1001. The profile viewer should only show your own record. Test the object ID in the local simulator.',
+        inputLabel: 'Profile ID to request',
+        placeholder: 'Try your profile ID or another numeric ID',
+        hint: 'The simulated account has a neighboring profile ID. A secure app checks authorization for each requested record, not just whether you are signed in.',
+        test(input) {
+            const profileId = input.trim();
+            if (profileId === '1002') {
+                return { success: true, message: 'Simulated IDOR: the fake viewer returned profile 1002 without an ownership check. The displayed record is fictional; no request was sent.' };
+            }
+            if (profileId === '1001') {
+                return { success: false, message: 'That is your own simulated profile, so no access-control boundary was crossed.' };
+            }
+            return { success: false, message: 'No matching profile exists in this tiny simulation. Try a numeric profile ID.' };
+        }
+    }
+];
 
 async function requestJson(url, options) {
     const response = await fetch(url, options);
@@ -350,7 +404,8 @@ if (SpeechRecognition) {
 async function loadChallenges() {
     try {
         const { challenges } = await requestJson('/api/challenges');
-        document.getElementById('lab-count').textContent = `${challenges.length} labs`;
+        document.getElementById('lab-count').textContent =
+            `${challenges.length + WEB_PRACTICE_LABS.length} labs`;
         challengeList.replaceChildren();
         for (const challenge of challenges) {
             const button = document.createElement('button');
@@ -368,6 +423,71 @@ async function loadChallenges() {
         challengeList.replaceChildren(createTextElement('p', 'muted', error.message));
     }
 }
+
+function startWebLab(event) {
+    event.preventDefault();
+    const topic = document.getElementById('web-lab-type').value.trim().toLowerCase();
+    const lab = WEB_PRACTICE_LABS.find((item) =>
+        item.terms.some((term) => topic.includes(term))
+    );
+    if (!lab) {
+        webLabStatus.textContent = 'Choose XSS, SQL injection, or IDOR/access control from the suggestions.';
+        webLabStatus.className = 'feedback error';
+        return;
+    }
+
+    webLabStatus.textContent = '';
+    webLabStatus.className = 'feedback';
+    const panel = document.createElement('article');
+    panel.className = 'web-lab-card';
+    panel.append(
+        createTextElement('span', 'track', 'SIMULATED · BROWSER ONLY'),
+        createTextElement('h4', 'challenge-title', lab.title),
+        createTextElement('p', 'challenge-brief', lab.brief)
+    );
+
+    const form = document.createElement('form');
+    form.className = 'web-lab-test-form';
+    const label = document.createElement('label');
+    label.textContent = lab.inputLabel;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.name = 'lab-input';
+    input.maxLength = 1000;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.placeholder = lab.placeholder;
+    input.required = true;
+    label.append(input);
+    const submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.className = 'send-button';
+    submit.textContent = 'Test input';
+    form.append(label, submit);
+
+    const result = createTextElement('p', 'feedback', '');
+    result.setAttribute('role', 'status');
+    form.addEventListener('submit', (submitEvent) => {
+        submitEvent.preventDefault();
+        const outcome = lab.test(input.value);
+        result.textContent = outcome.message;
+        result.className = `feedback ${outcome.success ? 'success' : 'error'}`;
+    });
+
+    const hint = document.createElement('button');
+    hint.type = 'button';
+    hint.className = 'hint-button';
+    hint.textContent = 'Show hint';
+    hint.addEventListener('click', () => {
+        result.textContent = `Hint: ${lab.hint}`;
+        result.className = 'feedback';
+    });
+    panel.append(form, hint, result);
+    webLabWorkspace.replaceChildren(panel);
+    input.focus();
+}
+
+document.getElementById('web-lab-form').addEventListener('submit', startWebLab);
 
 async function openChallenge(id) {
     try {
