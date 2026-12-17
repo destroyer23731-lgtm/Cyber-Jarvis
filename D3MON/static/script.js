@@ -91,6 +91,12 @@ function speechVoiceScore(voice) {
 }
 
 function preferredSpeechVoice(voices) {
+    const googleUkMale = voices.find((voice) =>
+        voice.name.toLowerCase() === 'google uk english male'
+        && voice.lang.toLowerCase().startsWith('en-gb')
+    );
+    if (googleUkMale) return googleUkMale;
+
     return [...voices].sort((left, right) =>
         speechVoiceScore(right) - speechVoiceScore(left)
         || left.name.localeCompare(right.name)
@@ -121,9 +127,16 @@ function speak(text, preview = false) {
         : voices.find((item) => item.voiceURI === selectedVoice);
     if (voice) utterance.voice = voice;
     utterance.lang = voice?.lang || 'en-GB';
-    utterance.rate = 1.05;
-    utterance.pitch = 0.86;
+    utterance.rate = Number(document.getElementById('speech-rate').value);
+    utterance.pitch = Number(document.getElementById('speech-pitch').value);
     window.speechSynthesis.speak(utterance);
+}
+
+function updateSpeechControlLabels() {
+    document.getElementById('speech-rate-value').textContent =
+        `${Number(document.getElementById('speech-rate').value).toFixed(2)}×`;
+    document.getElementById('speech-pitch-value').textContent =
+        Number(document.getElementById('speech-pitch').value).toFixed(2);
 }
 
 function loadSpeechVoices() {
@@ -133,7 +146,7 @@ function loadSpeechVoices() {
     const voices = window.speechSynthesis.getVoices()
         .sort((left, right) => speechVoiceScore(right) - speechVoiceScore(left)
             || left.name.localeCompare(right.name));
-    selector.replaceChildren(new Option('Automatic (best available)', 'auto'));
+    selector.replaceChildren(new Option('Google UK English Male (if available)', 'auto'));
     for (const voice of voices) {
         selector.add(new Option(`${voice.name} (${voice.lang})`, voice.voiceURI));
     }
@@ -149,8 +162,13 @@ if ('speechSynthesis' in window) {
         speak("Jarvis here. I'll keep things clear, calm, and easy to follow.", true);
     });
 } else {
-    document.getElementById('preview-voice').disabled = true;
+    document.querySelectorAll('#preview-voice, #speech-rate, #speech-pitch')
+        .forEach((control) => { control.disabled = true; });
 }
+
+document.getElementById('speech-rate').addEventListener('input', updateSpeechControlLabels);
+document.getElementById('speech-pitch').addEventListener('input', updateSpeechControlLabels);
+updateSpeechControlLabels();
 
 function recentChatHistory() {
     const history = [];

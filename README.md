@@ -25,8 +25,8 @@ forwarded browser URL. For microphone access, use HTTPS or localhost and grant
 permission. Browser speech recognition support varies; on mobile browsers without
 it, use the dictation microphone on the device keyboard. Speech recognition may
 be processed by the browser's speech provider. Spoken replies use the browser's
-available voices; choose one from the Voice menu. Voice availability varies by
-device and browser.
+Google UK English Male voice when available; voice availability varies by
+device and browser. Adjust speech speed/tempo and pitch with the sliders.
 
 Set `APP_ACCESS_CODE` and `OPENROUTER_API_KEY` as environment secrets before
 running the app. Also configure a long, random `APP_SESSION_SECRET` so login

@@ -46,13 +46,23 @@
                         <label class="speech-voice-control" for="speech-voice">
                             <span>Voice</span>
                             <select id="speech-voice" aria-label="Speech voice">
-                                <option value="auto">Automatic (best available)</option>
+                                <option value="auto">Google UK English Male (if available)</option>
                             </select>
                         </label>
                         <button id="preview-voice" class="speech-preview-button" type="button">Preview voice</button>
                         <label class="speech-toggle">
                             <input id="speak-replies" type="checkbox" checked>
                             <span>Speak replies</span>
+                        </label>
+                        <label class="speech-slider-control" for="speech-rate">
+                            <span>Speed / tempo</span>
+                            <input id="speech-rate" type="range" min="0.75" max="1.5" step="0.05" value="1.05">
+                            <output id="speech-rate-value" for="speech-rate">1.05×</output>
+                        </label>
+                        <label class="speech-slider-control" for="speech-pitch">
+                            <span>Pitch</span>
+                            <input id="speech-pitch" type="range" min="0.5" max="1.5" step="0.05" value="0.86">
+                            <output id="speech-pitch-value" for="speech-pitch">0.86</output>
                         </label>
                     </div>
                 </div>
