@@ -66,8 +66,32 @@ const WEB_PRACTICE_LABS = [
 
 async function requestJson(url, options) {
     const response = await fetch(url, options);
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'The request could not be completed.');
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    const body = await response.text();
+    let data;
+    try {
+        data = body ? JSON.parse(body) : {};
+    } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        const htmlResponse = contentType.includes('text/html')
+            || /^\s*(?:<!doctype\s+html|<html\b)/i.test(body);
+        if (htmlResponse && response.status >= 500) {
+            throw new Error(`The hosted service returned an error page (HTTP ${response.status}). Wait a moment, reload, and try again.`);
+        }
+        if (htmlResponse || response.redirected) {
+            throw new Error('The server returned a web page instead of app data. Refresh the page and sign in again if asked.');
+        }
+        throw new Error(`The server returned invalid data (HTTP ${response.status}). Please try again.`);
+    }
+    if (!response.ok) {
+        const message = data && typeof data.error === 'string'
+            ? data.error
+            : `The request could not be completed (HTTP ${response.status}).`;
+        throw new Error(message);
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('The server returned an unexpected response. Please refresh the app and try again.');
+    }
     return data;
 }
 
