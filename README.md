@@ -1,13 +1,13 @@
 # Cyber-Jarvis
 
 Cyber-Jarvis is a cybersecurity project with command-line experiments and a
-mobile-friendly browser assistant. The browser interface has Cyber and General
-chat modes, browser speech input/output where supported, fictional blue-team and
-CTF exercises, a local bug-bounty scope/source-review/report workbench, and a
-small canvas-art generator. Files added from the chat are stored on the server
-and remain available from other devices using the same access code. It does not
-scan external systems. Chat uses OpenRouter's free model routes by default and
-requires an OpenRouter API key.
+mobile-friendly browser assistant named Jarvis. The browser interface has Cyber
+and General chat modes, browser speech input/output where supported, fictional
+blue-team and CTF exercises, a local bug-bounty scope/source-review/report
+workbench, and a small canvas-art generator. Files added from the chat are stored
+on the server and remain available from other devices using the same access code.
+It does not scan external systems. Chat uses OpenRouter's free model routes by
+default and requires an OpenRouter API key.
 
 ## Run the browser assistant
 

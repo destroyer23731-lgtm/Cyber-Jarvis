@@ -33,7 +33,7 @@ function formatFileSize(size) {
 function appendAttachment(role, attachment) {
     const message = document.createElement('div');
     message.className = `chat-message ${role}-message`;
-    message.append(createTextElement('span', 'message-label', role === 'user' ? 'YOU' : 'CYBER-JARVIS'));
+    message.append(createTextElement('span', 'message-label', role === 'user' ? 'YOU' : 'JARVIS'));
 
     const link = document.createElement('a');
     link.href = attachment.url;
@@ -75,7 +75,7 @@ function appendMessage(role, text, detail = '') {
         createTextElement(
             'span',
             'message-label',
-            role === 'user' ? 'YOU' : detail ? `CYBER-JARVIS · ${detail}` : 'CYBER-JARVIS'
+            role === 'user' ? 'YOU' : detail ? `JARVIS · ${detail}` : 'JARVIS'
         ),
         createTextElement('p', '', text)
     );
@@ -121,7 +121,7 @@ function speak(text, preview = false) {
         : voices.find((item) => item.voiceURI === selectedVoice);
     if (voice) utterance.voice = voice;
     utterance.lang = voice?.lang || 'en-GB';
-    utterance.rate = 0.96;
+    utterance.rate = 1.05;
     utterance.pitch = 0.86;
     window.speechSynthesis.speak(utterance);
 }
@@ -146,7 +146,7 @@ if ('speechSynthesis' in window) {
     loadSpeechVoices();
     window.speechSynthesis.addEventListener('voiceschanged', loadSpeechVoices);
     document.getElementById('preview-voice').addEventListener('click', () => {
-        speak("Cyber-Jarvis here. I'll keep things clear, calm, and easy to follow.", true);
+        speak("Jarvis here. I'll keep things clear, calm, and easy to follow.", true);
     });
 } else {
     document.getElementById('preview-voice').disabled = true;
@@ -174,7 +174,7 @@ async function processChatQueue() {
         const { query, mode } = chatQueue.shift();
         chatStatus.textContent = chatQueue.length
             ? `I'm working on it; ${chatQueue.length} message(s) queued.`
-            : 'Cyber-Jarvis is thinking…';
+            : 'Jarvis is thinking…';
 
         try {
             const { message, model } = await requestJson('/api/query', {

@@ -453,7 +453,7 @@ def query():
     )
     if mode == "cyber":
         system_prompt = (
-            "You are Cyber-Jarvis, a friendly and practical tutor for authorized "
+            "You are Jarvis, a friendly and practical tutor for authorized "
             "CTFs and intentionally vulnerable labs. Explain concepts clearly, "
             "show the reasoning, and give a useful next step. Keep actions within "
             "the challenge or lab; do not guide testing against unrelated real "
@@ -464,7 +464,7 @@ def query():
         )
     else:
         system_prompt = (
-            "You are Cyber-Jarvis, a helpful general-purpose assistant. Be accurate "
+            "You are Jarvis, a helpful general-purpose assistant. Be accurate "
             "and ask one focused question when important context is missing. "
             f"{response_style}"
         )
